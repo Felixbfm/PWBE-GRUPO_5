@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Início | ConectaSaúde</title>
+  <link rel="stylesheet" href="../static/css/style.css" th:href="@{/css/style.css}">
+  <script src="../static/js/app.js" th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <!-- Links .html são somente para prévia local. Trocar por th:href com as rotas reais. -->
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">+</span><span>Conecta<span class="brand-accent">Saúde</span></span></a>
+      <nav aria-label="Navegação principal">
+        <a href="index.html" class="active" aria-current="page">Início</a>
+        <a href="unidades.html">Unidades</a>
+        <a href="login.html">Entrar</a>
+        <a href="cadastro.html" class="nav-cta">Criar conta</a>
+      </nav>
+    </div>
+  </header>
+  <main class="home">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">SEU PORTAL DE SAÚDE</span>
+        <h1>Mais informação.<br>Mais cuidado com <span>você.</span></h1>
+        <p>Encontre unidades de saúde, consulte a quantidade de pessoas aguardando e organize suas consultas em um só lugar.</p>
+        <div class="actions">
+          <a class="btn" href="unidades.html">Consultar unidades <span aria-hidden="true">→</span></a>
+          <a class="btn btn-secondary" href="cadastro.html">Criar conta</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-visual-heading"><span class="brand-mark">+</span><div><strong>ConectaSaúde</strong><small>Seu acesso ao atendimento</small></div></div>
+        <div class="hero-service"><span class="feature-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V5h14v16M9 9h6m-3-3v6M10 21v-5h4v5"/></svg></span><div><strong>Unidades de saúde</strong><small>Encontre um local de atendimento</small></div></div>
+        <div class="hero-service"><span class="feature-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><strong>Situação da espera</strong><small>Consulte quantas pessoas aguardam</small></div></div>
+        <div class="hero-service"><span class="feature-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 5h2m4 0h2"/></svg></span><div><strong>Agendamentos</strong><small>Organize suas próximas consultas</small></div></div>
+      </div>
+    </section>
+    <section class="services">
+      <span class="eyebrow">SERVIÇOS ONLINE</span>
+      <h2>Como podemos ajudar?</h2>
+      <p class="description">Escolha o serviço que você precisa.</p>
+      <div class="unit-list">
+        <article class="unit-item service-card"><span class="feature-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V5h14v16M9 9h6m-3-3v6M10 21v-5h4v5"/></svg></span><h3>Consultar unidades</h3><p>Encontre locais de atendimento e acompanhe a quantidade de pessoas esperando.</p><a href="unidades.html">Ver unidades <span aria-hidden="true">→</span></a></article>
+        <article class="unit-item service-card"><span class="feature-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 5h2m4 0h2"/></svg></span><h3>Marcar consultas</h3><p>Escolha a unidade, o profissional e o horário de atendimento.</p><a href="agendamento.html">Agendar consulta <span aria-hidden="true">→</span></a></article>
+        <article class="unit-item service-card"><span class="feature-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg></span><h3>Minhas consultas</h3><p>Consulte seus agendamentos e acompanhe a situação de cada consulta.</p><a href="minhas-consultas.html">Ver consultas <span aria-hidden="true">→</span></a></article>
+      </div>
+    </section>
+    <section class="info-strip"><span class="feature-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM9 12l2 2 4-4"/></svg></span><div><h2>Planeje seu atendimento</h2><p>Consulte as informações das unidades antes de sair de casa. A quantidade de pessoas aguardando pode mudar ao longo do dia.</p></div><a class="btn btn-secondary" href="unidades.html">Encontrar unidade</a></section>
+  </main>
+  <footer>
+    <div class="footer-inner">
+      <div><strong>ConectaSaúde</strong><p>Informação e organização para o seu atendimento.</p></div>
+      <div class="footer-links"><a href="index.html">Início</a><a href="unidades.html">Unidades</a><span>Projeto acadêmico</span></div>
+    </div>
+  </footer>
+</body>
+</html>
