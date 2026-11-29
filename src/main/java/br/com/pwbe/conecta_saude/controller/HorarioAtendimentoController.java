@@ -101,4 +101,120 @@ public class HorarioAtendimentoController {
 
         model.addAttribute("edicao", horario.getId() != null);
     }
+    @GetMapping("/editar/{id}")
+    public String editarFormulario(
+            @PathVariable Long id,
+            HttpSession session,
+            Model model) {
+
+        UsuarioResponseDTO usuario = usuarioLogado(session);
+
+        if (usuario == null) {
+            return "redirect:/usuarios/login";
+        }
+
+        if (usuario.tipo() != TipoUsuario.PROFISSIONAL) {
+            return "redirect:/";
+        }
+
+        HorarioAtendimentoDTO horario = buscarHorario(id, usuario.id());
+
+        if (horario == null) {
+            return "redirect:/horarios";
+        }
+
+        carregarPagina(model, usuario, horario);
+
+        return "horarios";
+    }
+
+    @PostMapping("/editar/{id}")
+    public String editar(
+            @PathVariable Long id,
+            @ModelAttribute("horario") HorarioAtendimentoDTO dto,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        UsuarioResponseDTO usuario = usuarioLogado(session);
+
+        if (usuario == null) {
+            return "redirect:/usuarios/login";
+        }
+
+        if (usuario.tipo() != TipoUsuario.PROFISSIONAL) {
+            return "redirect:/";
+        }
+
+        if (buscarHorario(id, usuario.id()) == null) {
+            return "redirect:/horarios";
+        }
+
+        try {
+
+            dto.setId(id);
+            dto.setProfissionalId(usuario.id());
+
+            horarioService.editar(id, dto);
+
+            redirectAttributes.addFlashAttribute(
+                    "sucesso", "Horário atualizado com sucesso.");
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "erro", e.getMessage());
+        }
+
+        return "redirect:/horarios";
+    }
+
+    @PostMapping("/excluir/{id}")
+    public String excluir(
+            @PathVariable Long id,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        UsuarioResponseDTO usuario = usuarioLogado(session);
+
+        if (usuario == null) {
+            return "redirect:/usuarios/login";
+        }
+
+        if (usuario.tipo() != TipoUsuario.PROFISSIONAL) {
+            return "redirect:/";
+        }
+
+        if (buscarHorario(id, usuario.id()) == null) {
+            return "redirect:/horarios";
+        }
+
+        try {
+
+            horarioService.excluir(id);
+
+            redirectAttributes.addFlashAttribute(
+                    "sucesso", "Horário excluído com sucesso.");
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "erro", e.getMessage());
+        }
+
+        return "redirect:/horarios";
+    }
+
+    private HorarioAtendimentoDTO buscarHorario(
+            Long id, Long profissionalId) {
+
+        for (HorarioAtendimentoDTO horario :
+                horarioService.listarPorProfissional(profissionalId)) {
+
+            if (horario.getId().equals(id)) {
+                return horario;
+            }
+        }
+
+        return null;
+    }
 }
