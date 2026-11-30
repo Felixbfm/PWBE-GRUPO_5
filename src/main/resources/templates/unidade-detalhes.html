@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detalhes da unidade | ConectaSaúde</title>
+  <link rel="stylesheet" href="../static/css/style.css" th:href="@{/css/style.css}">
+  <script src="../static/js/app.js" th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <!-- Links .html são somente para prévia local. Trocar por th:href com as rotas reais. -->
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">+</span><span>Conecta<span class="brand-accent">Saúde</span></span></a>
+      <nav aria-label="Navegação principal">
+        <a href="index.html">Início</a>
+        <a href="unidades.html">Unidades</a>
+        <a href="login.html">Entrar</a>
+        <a href="cadastro.html" class="nav-cta">Criar conta</a>
+      </nav>
+    </div>
+  </header>
+  <main class="inner-page">
+    <a href="unidades.html">Voltar para unidades</a>
+    <p class="preview-label" th:remove="all">Prévia visual · dados ilustrativos</p>
+    <!-- Contrato PROPOSTO: unidade (UnidadeSaude) e profissionais (lista de Usuario). -->
+    <section class="panel" th:if="${unidade != null}">
+      <h1 th:text="${unidade.nome}">Unidade Central</h1>
+      <p><strong>Endereço:</strong> <span th:text="${unidade.endereco}">—</span></p>
+      <p><strong>Telefone:</strong> <span th:text="${unidade.telefone}">—</span></p>
+      <div class="unit-list">
+        <div class="unit-item metric"><span class="feature-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5v1"/></svg></span><p>Pessoas aguardando</p><strong class="number" th:text="${unidade.quantidadePessoasEsperando}">12</strong></div>
+        <div class="unit-item metric"><span class="feature-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V5h14v16M9 9h6m-3-3v6M10 21v-5h4v5"/></svg></span><p>Capacidade de espera</p><strong class="number" th:text="${unidade.capacidadeEspera}">30</strong></div>
+      </div>
+      <p class="note">Última atualização: <span th:text="${unidade.ultimaAtualizacao}">—</span></p>
+      <!-- Exibir a classificação de lotação quando a Service for confirmada. -->
+    </section>
+    <section class="panel" th:if="${unidade != null}">
+      <h2>Profissionais da unidade</h2>
+      <div class="unit-list">
+        <article class="unit-item" th:each="profissional : ${profissionais}">
+          <h3 th:text="${profissional.nome}">Nome do profissional</h3>
+          <p th:text="${profissional.especialidade}">Especialidade</p>
+        </article>
+      </div>
+      <p class="empty" hidden th:attr="hidden=${profissionais != null and !#lists.isEmpty(profissionais) ? 'hidden' : null}">Nenhum profissional disponível para exibição.</p>
+      <div class="actions"><a class="btn" href="agendamento.html">Agendar consulta</a></div>
+    </section>
+    <p class="empty" hidden th:attr="hidden=${unidade != null ? 'hidden' : null}">Unidade não carregada.</p>
+  </main>
+  <footer>
+    <div class="footer-inner">
+      <div><strong>ConectaSaúde</strong><p>Informação e organização para o seu atendimento.</p></div>
+      <div class="footer-links"><a href="index.html">Início</a><a href="unidades.html">Unidades</a><span>Projeto acadêmico</span></div>
+    </div>
+  </footer>
+</body>
+</html>
