@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus horários | ConectaSaúde</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css">
+    <script th:src="@{/js/app.js}" src="/js/app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/}" href="/">Conecta<span>Saúde</span></a>
+    <nav class="topnav"><a th:href="@{/}" href="/">Início</a><a th:href="@{/painel-profissional}" href="/painel-profissional">Meu painel</a><span class="nav-current">Horários</span></nav>
+</header>
+
+<main class="page-shell">
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">ORGANIZAÇÃO DA AGENDA</p>
+            <h1>Meus horários de atendimento</h1>
+            <p class="muted">Cadastre e consulte os dias e períodos em que você atende.</p>
+        </div>
+    </section>
+
+    <section class="panel-card">
+        <div class="card-heading">
+            <div><h2>Novo horário</h2><p class="muted">Preencha o dia da semana e o intervalo de atendimento.</p></div>
+            <span class="icon-circle" aria-hidden="true">◷</span>
+        </div>
+        <form id="schedule-form" class="schedule-form">
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="diaSemana">Dia da semana</label>
+                    <select id="diaSemana" name="diaSemana" required>
+                        <option value="">Selecione</option>
+                        <option value="MONDAY">Segunda-feira</option>
+                        <option value="TUESDAY">Terça-feira</option>
+                        <option value="WEDNESDAY">Quarta-feira</option>
+                        <option value="THURSDAY">Quinta-feira</option>
+                        <option value="FRIDAY">Sexta-feira</option>
+                        <option value="SATURDAY">Sábado</option>
+                        <option value="SUNDAY">Domingo</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="horaInicio">Início</label>
+                    <input id="horaInicio" name="horaInicio" type="time" required>
+                </div>
+                <div class="form-field">
+                    <label for="horaFim">Término</label>
+                    <input id="horaFim" name="horaFim" type="time" required>
+                </div>
+            </div>
+            <button class="btn btn-primary" type="submit">Salvar horário</button>
+            <p class="form-help">O serviço já valida se o horário inicial é anterior ao final. A gravação será ligada ao backend pelo controller.</p>
+            <p class="form-feedback" id="schedule-feedback" role="status" aria-live="polite"></p>
+        </form>
+    </section>
+
+    <section class="panel-card">
+        <div class="card-heading">
+            <div><h2>Horários cadastrados</h2><p class="muted">Confira seus períodos de atendimento.</p></div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Dia</th><th>Início</th><th>Término</th><th>Ações</th></tr></thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(horarios)}">
+                    <td colspan="4" class="empty-state">Nenhum horário cadastrado.</td>
+                </tr>
+                <tr th:each="horario : ${horarios}">
+                    <td th:text="${horario.diaSemana}">MONDAY</td>
+                    <td th:text="${horario.horaInicio}">08:00</td>
+                    <td th:text="${horario.horaFim}">12:00</td>
+                    <td><span class="muted">Ações serão habilitadas após integração.</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<footer class="site-footer">ConectaSaúde · Informação que aproxima e cuida.</footer>
+</body>
+</html>
