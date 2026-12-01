@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -10,7 +11,11 @@
 <body>
 <header class="topbar">
     <a class="brand" th:href="@{/}" href="/">Conecta<span>Saúde</span></a>
-    <nav class="topnav"><a th:href="@{/}" href="/">Início</a><span class="nav-current">Recepção</span></nav>
+
+    <nav class="topnav">
+        <a th:href="@{/}" href="/">Início</a>
+        <span class="nav-current">Recepção</span>
+    </nav>
 </header>
 
 <main class="page-shell">
@@ -20,7 +25,9 @@
             <h1>Painel da recepção</h1>
             <p class="muted">Acompanhe e atualize a quantidade de pessoas aguardando atendimento.</p>
         </div>
-        <span class="status-chip"><span class="status-dot"></span> Atualização manual</span>
+        <span class="status-chip">
+            <span class="status-dot"></span> Atualização manual
+        </span>
     </section>
 
     <section class="panel-card">
@@ -32,51 +39,101 @@
             <span class="icon-circle" aria-hidden="true">⌂</span>
         </div>
 
-        <!-- O controller deverá fornecer os dados da unidade selecionada. -->
         <div class="unit-summary">
             <div>
                 <span class="field-label">Unidade de saúde</span>
-                <strong th:text="${unidade != null ? unidade.nome : 'Unidade não selecionada'}">Unidade não selecionada</strong>
+                <strong th:text="${unidade != null ? unidade.nome : 'Unidade não selecionada'}">
+                    Unidade não selecionada
+                </strong>
             </div>
+
             <div>
                 <span class="field-label">Última atualização</span>
-                <strong th:text="${unidade != null and unidade.ultimaAtualizacao != null ? #temporals.format(unidade.ultimaAtualizacao, 'dd/MM/yyyy HH:mm') : 'Ainda não atualizada'}">Ainda não atualizada</strong>
+                <strong th:text="${unidade != null and unidade.ultimaAtualizacao != null ? #temporals.format(unidade.ultimaAtualizacao, 'dd/MM/yyyy HH:mm') : 'Ainda não atualizada'}">
+                    Ainda não atualizada
+                </strong>
             </div>
         </div>
 
         <div class="occupancy-row">
             <div>
                 <span class="field-label">Pessoas aguardando</span>
+
                 <p class="big-number" id="waiting-current"
-                   th:text="${unidade != null ? unidade.quantidadePessoasEsperando : '—'}">—</p>
+                   th:text="${unidade != null ? unidade.quantidadePessoasEsperando : '—'}">
+                    —
+                </p>
             </div>
+
             <div class="occupancy-info">
                 <span class="field-label">Situação</span>
+
                 <span class="occupancy-badge"
-                      th:text="${unidade != null ? unidade.statusLotacao : 'Não informada'}">Não informada</span>
+                      th:text="${unidade != null ? unidade.statusLotacao : 'Não informada'}">
+                    Não informada
+                </span>
+
                 <small class="muted" th:if="${unidade != null}">
-                    Capacidade: <span th:text="${unidade.capacidadeEspera}">—</span> pessoas
+                    Capacidade:
+                    <span th:text="${unidade.capacidadeEspera}">—</span>
+                    pessoas
                 </small>
             </div>
         </div>
 
-        <form class="form-panel" id="occupancy-form">
-            <label for="waiting-count">Quantidade atual de pessoas aguardando</label>
+        <!-- Formulário integrado ao Controller -->
+        <form class="form-panel"
+              th:if="${unidade != null}"
+              method="post"
+              th:action="@{/recepcao/unidades/{id}/lotacao(id=${unidade.id})}">
+
+            <label for="waiting-count">
+                Quantidade atual de pessoas aguardando
+            </label>
+
             <div class="form-inline">
-                <input id="waiting-count" name="quantidadePessoasEsperando" type="number" min="0" step="1"
-                       placeholder="Ex.: 12" required>
-                <button class="btn btn-primary" type="submit">Atualizar lotação</button>
+                <input id="waiting-count"
+                       name="quantidadePessoasEsperando"
+                       type="number"
+                       min="0"
+                       step="1"
+                       th:value="${unidade.quantidadePessoasEsperando}"
+                       placeholder="Ex.: 12"
+                       required>
+
+                <button class="btn btn-primary" type="submit">
+                    Atualizar lotação
+                </button>
             </div>
-            <p class="form-help">A atualização será conectada ao serviço de lotação do projeto quando configurarmos o controller.</p>
-            <p class="form-feedback" id="occupancy-feedback" role="status" aria-live="polite"></p>
+
+            <p class="form-help">
+                Informe a quantidade atual de pessoas aguardando atendimento na unidade.
+            </p>
+
+            <p class="form-feedback"
+               role="alert"
+               th:if="${erro != null}"
+               th:text="${erro}">
+            </p>
         </form>
+
+        <p class="form-help" th:if="${unidade == null}">
+            Nenhuma unidade disponível para atualização.
+        </p>
     </section>
 
     <section class="notice-card">
         <span class="notice-icon" aria-hidden="true">i</span>
-        <p><strong>Importante:</strong> mantenha a quantidade atualizada para que os pacientes possam consultar a situação da unidade.</p>
+        <p>
+            <strong>Importante:</strong>
+            mantenha a quantidade atualizada para que os pacientes possam consultar a situação da unidade.
+        </p>
     </section>
 </main>
-<footer class="site-footer">ConectaSaúde · Informação que aproxima e cuida.</footer>
+
+<footer class="site-footer">
+    ConectaSaúde · Informação que aproxima e cuida.
+</footer>
+
 </body>
 </html>
