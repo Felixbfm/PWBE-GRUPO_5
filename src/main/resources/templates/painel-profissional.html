@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel profissional | ConectaSaúde</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css">
+    <script th:src="@{/js/app.js}" src="/js/app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/}" href="/">Conecta<span>Saúde</span></a>
+    <nav class="topnav"><a th:href="@{/}" href="/">Início</a><a th:href="@{/horarios}" href="/horarios">Meus horários</a><span class="nav-current">Profissional</span></nav>
+</header>
+
+<main class="page-shell">
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">ÁREA DO PROFISSIONAL</p>
+            <h1>Meu painel</h1>
+            <p class="muted">Consulte sua agenda e acompanhe os atendimentos.</p>
+        </div>
+        <a class="btn btn-outline" th:href="@{/horarios}" href="/horarios">Gerenciar horários</a>
+    </section>
+
+    <section class="stats-grid">
+        <article class="stat-card">
+            <span class="stat-label">Consultas de hoje</span>
+            <strong class="stat-value" th:text="${totalConsultasHoje != null ? totalConsultasHoje : '—'}">—</strong>
+            <span class="stat-foot">Agenda do dia</span>
+        </article>
+        <article class="stat-card">
+            <span class="stat-label">Próximas consultas</span>
+            <strong class="stat-value" th:text="${totalProximasConsultas != null ? totalProximasConsultas : '—'}">—</strong>
+            <span class="stat-foot">Agendamentos futuros</span>
+        </article>
+        <article class="stat-card">
+            <span class="stat-label">Data de hoje</span>
+            <strong class="stat-value stat-date" id="today-date">—</strong>
+            <span class="stat-foot">Data atual</span>
+        </article>
+    </section>
+
+    <section class="panel-card">
+        <div class="card-heading">
+            <div>
+                <h2>Minha agenda</h2>
+                <p class="muted">Os atendimentos serão exibidos aqui quando conectarmos o controller.</p>
+            </div>
+            <span class="icon-circle" aria-hidden="true">▦</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>Horário</th><th>Paciente</th><th>Unidade</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(consultas)}">
+                    <td colspan="4" class="empty-state">Nenhuma consulta disponível para exibir.</td>
+                </tr>
+                <tr th:each="consulta : ${consultas}">
+                    <td th:text="${consulta.horaInicio}">08:00</td>
+                    <td th:text="${consulta.pacienteNome}">Nome do paciente</td>
+                    <td th:text="${consulta.unidadeNome}">Unidade</td>
+                    <td><span class="table-status" th:text="${consulta.status}">Agendada</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <p class="page-footnote">Ações como concluir, cancelar ou remarcar consultas dependem dos métodos disponíveis no serviço de agendamentos.</p>
+</main>
+<footer class="site-footer">ConectaSaúde · Informação que aproxima e cuida.</footer>
+</body>
+</html>
