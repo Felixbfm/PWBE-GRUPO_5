@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agendamento | ConectaSaúde</title>
+  <link rel="stylesheet" href="../static/css/style.css" th:href="@{/css/style.css}">
+  <script src="../static/js/app.js" th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <!-- Links .html são somente para prévia local. Trocar por th:href com as rotas reais. -->
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">+</span><span>Conecta<span class="brand-accent">Saúde</span></span></a>
+      <nav aria-label="Navegação principal">
+        <a href="index.html">Início</a>
+        <a href="unidades.html">Unidades</a>
+        <a href="agendamento.html" class="active" aria-current="page">Agendar</a>
+        <a href="minhas-consultas.html">Minhas consultas</a>
+      </nav>
+    </div>
+  </header>
+  <main class="inner-page">
+    <section class="panel form-card">
+      <h1>Agendar consulta</h1>
+      <p class="description">Informe a unidade, o profissional e o horário desejado.</p>
+      <!-- Contratos de listas PROPOSTOS: unidades e profissionais. Confirmar DTO e rota POST. -->
+      <form method="post" data-pendente>
+        <div class="field">
+          <label for="unidade">Unidade de saúde</label>
+          <select id="unidade" required>
+            <option value="">Selecione a unidade</option>
+            <option th:each="unidade : ${unidades}" th:value="${unidade.id}" th:text="${unidade.nome}" disabled th:attr="disabled=${null}">Unidade</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="profissional">Profissional</label>
+          <select id="profissional" required>
+            <option value="">Selecione o profissional</option>
+            <option th:each="profissional : ${profissionais}" th:value="${profissional.id}" th:text="${profissional.nome}" disabled th:attr="disabled=${null}">Profissional</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="dataConsulta">Data</label><input id="dataConsulta" type="date" required></div>
+          <div class="field"><label for="horaInicio">Horário</label><input id="horaInicio" type="time" required></div>
+        </div>
+        <div class="field"><label for="observacao">Observação (opcional)</label><textarea id="observacao" rows="3"></textarea></div>
+        <button class="btn full" type="submit" disabled>Confirmar agendamento</button>
+        <p class="note">Disponibilidade, duração e conflitos de horários serão validados pelo back-end.</p>
+      </form>
+    </section>
+  </main>
+  <footer>
+    <div class="footer-inner">
+      <div><strong>ConectaSaúde</strong><p>Informação e organização para o seu atendimento.</p></div>
+      <div class="footer-links"><a href="index.html">Início</a><a href="unidades.html">Unidades</a><span>Projeto acadêmico</span></div>
+    </div>
+  </footer>
+</body>
+</html>
