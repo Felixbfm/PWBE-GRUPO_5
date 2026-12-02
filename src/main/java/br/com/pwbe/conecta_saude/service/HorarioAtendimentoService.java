@@ -7,6 +7,7 @@ import br.com.pwbe.conecta_saude.model.Usuario;
 import br.com.pwbe.conecta_saude.repository.HorarioAtendimentoRepository;
 import br.com.pwbe.conecta_saude.repository.UnidadeSaudeRepository;
 import br.com.pwbe.conecta_saude.repository.UsuarioRepository;
+import br.com.pwbe.conecta_saude.enums.TipoUsuario;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -27,14 +28,31 @@ public class HorarioAtendimentoService {
     }
 
     public HorarioAtendimentoDTO cadastrar(HorarioAtendimentoDTO dto) {
+
         validarIntervalo(dto);
 
-        Usuario profissional = usuarioRepository.findById(dto.getProfissionalId())
-                .orElseThrow(() -> new IllegalArgumentException("Profissional não encontrado."));
+        if (dto.getProfissionalId() == null) {
+            throw new IllegalArgumentException(
+                    "Informe o profissional.");
+        }
 
-        UnidadeSaude unidade = resolverUnidade(dto.getUnidadeSaudeId(), profissional);
+        Usuario profissional = usuarioRepository
+                .findById(dto.getProfissionalId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Profissional não encontrado."));
+
+        if (profissional.getTipo() != TipoUsuario.PROFISSIONAL) {
+            throw new IllegalArgumentException(
+                    "O usuário não é um profissional.");
+        }
+
+        validarConflito(dto, profissional.getId(), null);
+
+        UnidadeSaude unidade =
+                resolverUnidade(dto.getUnidadeSaudeId(), profissional);
 
         HorarioAtendimento horario = new HorarioAtendimento();
+
         horario.setProfissional(profissional);
         horario.setUnidadeSaude(unidade);
         horario.setDiaSemana(dto.getDiaSemana());
@@ -44,19 +62,28 @@ public class HorarioAtendimentoService {
         return toDTO(horarioRepository.save(horario));
     }
 
-    public HorarioAtendimentoDTO editar(Long id, HorarioAtendimentoDTO dto) {
+    public HorarioAtendimentoDTO editar(
+            Long id, HorarioAtendimentoDTO dto) {
+
         validarIntervalo(dto);
 
         HorarioAtendimento horario = horarioRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Horário não encontrado."));
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Horário não encontrado."));
+
+        validarConflito(dto, horario.getProfissional().getId(), id);
 
         horario.setDiaSemana(dto.getDiaSemana());
         horario.setHoraInicio(dto.getHoraInicio());
         horario.setHoraFim(dto.getHoraFim());
 
         if (dto.getUnidadeSaudeId() != null) {
-            UnidadeSaude unidade = unidadeRepository.findById(dto.getUnidadeSaudeId())
-                    .orElseThrow(() -> new IllegalArgumentException("Unidade de saúde não encontrada."));
+
+            UnidadeSaude unidade = unidadeRepository
+                    .findById(dto.getUnidadeSaudeId())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Unidade de saúde não encontrada."));
+
             horario.setUnidadeSaude(unidade);
         }
 
@@ -89,9 +116,42 @@ public class HorarioAtendimentoService {
     }
 
     private void validarIntervalo(HorarioAtendimentoDTO dto) {
-        if (dto.getHoraInicio() == null || dto.getHoraFim() == null
-                || !dto.getHoraInicio().isBefore(dto.getHoraFim())) {
-            throw new IllegalArgumentException("O horário de início deve ser anterior ao horário de término.");
+
+        if (dto.getDiaSemana() == null) {
+            throw new IllegalArgumentException(
+                    "Informe o dia da semana.");
+        }
+
+        if (dto.getHoraInicio() == null ||
+                dto.getHoraFim() == null ||
+                !dto.getHoraInicio().isBefore(dto.getHoraFim())) {
+
+            throw new IllegalArgumentException(
+                    "O horário de início deve ser anterior ao término.");
+        }
+    }
+
+    private void validarConflito(
+            HorarioAtendimentoDTO dto,
+            Long profissionalId,
+            Long idIgnorado) {
+
+        List<HorarioAtendimento> horarios =
+                horarioRepository.findByProfissionalIdAndDiaSemana(
+                        profissionalId, dto.getDiaSemana());
+
+        for (HorarioAtendimento horario : horarios) {
+
+            if (horario.getId().equals(idIgnorado)) {
+                continue;
+            }
+
+            if (dto.getHoraInicio().isBefore(horario.getHoraFim()) &&
+                    dto.getHoraFim().isAfter(horario.getHoraInicio())) {
+
+                throw new IllegalArgumentException(
+                        "O profissional já possui expediente nesse horário.");
+            }
         }
     }
 
