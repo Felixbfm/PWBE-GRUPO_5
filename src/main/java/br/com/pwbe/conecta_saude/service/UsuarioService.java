@@ -25,6 +25,17 @@ public class UsuarioService {
     }
 
     public UsuarioResponseDTO cadastrar(CadastroUsuarioDTO dto) {
+        if (dto.getNome() == null || dto.getNome().isBlank()) {
+            throw new IllegalArgumentException("Informe o nome.");
+        }
+
+        if (dto.getEmail() == null || dto.getEmail().isBlank()) {
+            throw new IllegalArgumentException("Informe o e-mail.");
+        }
+
+        if (dto.getSenha() == null || dto.getSenha().isBlank()) {
+            throw new IllegalArgumentException("Informe a senha.");
+        }
         if (dto.getSenha() == null || !dto.getSenha().equals(dto.getConfirmacaoSenha())) {
             throw new IllegalArgumentException("A senha e a confirmação de senha não coincidem.");
         }
@@ -36,7 +47,7 @@ public class UsuarioService {
         usuario.setNome(dto.getNome());
         usuario.setEmail(dto.getEmail());
         usuario.setSenha(dto.getSenha());
-        usuario.setTipo(dto.getTipo() != null ? dto.getTipo() : TipoUsuario.PACIENTE);
+        usuario.setTipo(TipoUsuario.PACIENTE);
         usuario.setEspecialidade(dto.getEspecialidade());
 
         if (dto.getUnidadeSaudeId() != null) {
