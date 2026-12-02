@@ -40,7 +40,7 @@ public class UnidadeSaudeService {
     public UnidadeDetalhesDTO buscarDetalhes(Long id) {
         UnidadeSaude unidade = buscarEntidade(id);
         List<Usuario> profissionais =
-                usuarioRepository.findByUnidadeSaudeIdAndTipo(id, TipoUsuario.PROFISSIONAL);
+                usuarioRepository.buscarProfissionaisPorUnidade(id, TipoUsuario.PROFISSIONAL);
 
         List<Especialidade> especialidades = profissionais.stream()
                 .map(Usuario::getEspecialidade)

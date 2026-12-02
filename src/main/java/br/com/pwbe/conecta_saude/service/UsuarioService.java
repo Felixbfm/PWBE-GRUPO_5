@@ -59,11 +59,15 @@ public class UsuarioService {
         return toResponseDTO(usuario);
     }
 
-    public List<UsuarioResponseDTO> listarProfissionaisPorUnidadeEEspecialidade(Long unidadeId,
-                                                                                Especialidade especialidade) {
+    public List<UsuarioResponseDTO> listarProfissionaisPorUnidadeEEspecialidade(
+            Long unidadeId, Especialidade especialidade) {
+
         return usuarioRepository
-                .findByUnidadeSaudeIdAndEspecialidade(unidadeId, especialidade)
+                .buscarProfissionaisPorUnidade(
+                        unidadeId, TipoUsuario.PROFISSIONAL)
                 .stream()
+                .filter(p -> especialidade == null ||
+                        p.getEspecialidade() == especialidade)
                 .map(this::toResponseDTO)
                 .toList();
     }
