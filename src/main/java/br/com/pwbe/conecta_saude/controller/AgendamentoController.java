@@ -4,7 +4,6 @@ import br.com.pwbe.conecta_saude.dto.*;
 import br.com.pwbe.conecta_saude.enums.TipoUsuario;
 import br.com.pwbe.conecta_saude.enums.StatusAgendamento;
 import br.com.pwbe.conecta_saude.service.AgendamentoService;
-import br.com.pwbe.conecta_saude.service.HorarioAtendimentoService;
 import br.com.pwbe.conecta_saude.service.UnidadeSaudeService;
 
 import jakarta.servlet.http.HttpSession;
@@ -19,9 +18,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.LocalDateTime;
-import java.time.Duration;
 import java.util.List;
-import java.util.ArrayList;
 
 @Controller
 @RequestMapping("/agendamentos")
@@ -32,9 +29,6 @@ public class AgendamentoController {
 
     @Autowired
     private UnidadeSaudeService unidadeService;
-
-    @Autowired
-    private HorarioAtendimentoService horarioService;
 
     @GetMapping("/novo")
     public String novo(
@@ -183,48 +177,11 @@ public class AgendamentoController {
     private List<LocalTime> consultarDisponibilidade(
             Long unidadeId, Long profissionalId, LocalDate data) {
 
-        if (data.isBefore(LocalDate.now())) {
-            return List.of();
-        }
-
-        List<LocalTime> disponiveis =
-                agendamentoService.listarHorariosDisponiveis(
-                        profissionalId, data);
-
-        List<LocalTime> resultado = new ArrayList<>();
-
-        List<HorarioAtendimentoDTO> expedientes =
-                horarioService.listarPorProfissional(profissionalId);
-
-        for (HorarioAtendimentoDTO expediente : expedientes) {
-
-            if (!unidadeId.equals(expediente.getUnidadeSaudeId()) ||
-                    expediente.getDiaSemana() != data.getDayOfWeek()) {
-                continue;
-            }
-
-            for (LocalTime hora : disponiveis) {
-
-                long minutos = Duration.between(
-                        expediente.getHoraInicio(), hora).toMinutes();
-
-                long restantes = Duration.between(
-                        hora, expediente.getHoraFim()).toMinutes();
-
-                if (minutos >= 0 &&
-                        minutos % 30 == 0 &&
-                        restantes >= 30 &&
-                        LocalDateTime.of(data, hora)
-                                .isAfter(LocalDateTime.now()) &&
-                        !resultado.contains(hora)) {
-
-                    resultado.add(hora);
-                }
-            }
-        }
-
-        return resultado;
+        return agendamentoService.listarHorariosDisponiveis(
+                unidadeId, profissionalId, data);
     }
+
+
     @PostMapping("/cancelar/{id}")
     public String cancelar(
             @PathVariable Long id,

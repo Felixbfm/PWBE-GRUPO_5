@@ -13,6 +13,7 @@ import br.com.pwbe.conecta_saude.repository.HorarioAtendimentoRepository;
 import br.com.pwbe.conecta_saude.repository.UnidadeSaudeRepository;
 import br.com.pwbe.conecta_saude.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
+import br.com.pwbe.conecta_saude.enums.TipoUsuario;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -41,61 +42,160 @@ public class AgendamentoService {
         this.unidadeRepository = unidadeRepository;
     }
 
-    public List<LocalTime> listarHorariosDisponiveis(Long profissionalId, LocalDate data) {
-        DayOfWeek diaSemana = data.getDayOfWeek();
-        List<HorarioAtendimento> expedientes =
-                horarioRepository.findByProfissionalIdAndDiaSemana(profissionalId, diaSemana);
+    public List<LocalTime> listarHorariosDisponiveis(
+            Long unidadeId, Long profissionalId, LocalDate data) {
 
-        if (expedientes.isEmpty()) {
-            return List.of();
-        }
+        return listarHorariosDisponiveis(
+                unidadeId, profissionalId, data, null);
+    }
 
-        Set<LocalTime> horariosOcupados = agendamentoRepository
-                .findByProfissionalIdAndDataConsultaAndStatusNot(
-                        profissionalId, data, StatusAgendamento.CANCELADO)
-                .stream()
-                .map(Agendamento::getHoraInicio)
-                .collect(Collectors.toSet());
+    private List<LocalTime> listarHorariosDisponiveis(
+            Long unidadeId, Long profissionalId,
+            LocalDate data, Long idIgnorado) {
 
         List<LocalTime> disponiveis = new ArrayList<>();
-        for (HorarioAtendimento exp : expedientes) {
-            LocalTime atual = exp.getHoraInicio();
-            while (atual != null && exp.getHoraFim() != null
-                    && !atual.plusMinutes(30).isAfter(exp.getHoraFim())) {
-                if (!horariosOcupados.contains(atual)) {
+
+        if (data.isBefore(LocalDate.now())) {
+            return disponiveis;
+        }
+
+        List<HorarioAtendimento> expedientes =
+                horarioRepository.findByProfissionalIdAndDiaSemana(
+                        profissionalId, data.getDayOfWeek());
+
+        List<Agendamento> consultas =
+                agendamentoRepository
+                        .findByProfissionalIdAndDataConsultaAndStatusNot(
+                                profissionalId, data,
+                                StatusAgendamento.CANCELADO);
+
+        for (HorarioAtendimento expediente : expedientes) {
+
+            if (!expediente.getUnidadeSaude().getId().equals(unidadeId)) {
+                continue;
+            }
+
+            LocalTime atual = expediente.getHoraInicio();
+
+            while (atual.isBefore(expediente.getHoraFim())) {
+
+                LocalTime fim = atual.plusMinutes(30);
+
+                if (!fim.isAfter(atual) ||
+                        fim.isAfter(expediente.getHoraFim())) {
+                    break;
+                }
+
+                if (LocalDateTime.of(data, atual)
+                        .isAfter(LocalDateTime.now()) &&
+                        !possuiConflito(consultas, atual, fim, idIgnorado)) {
+
                     disponiveis.add(atual);
                 }
-                atual = atual.plusMinutes(30);
+
+                atual = fim;
             }
         }
+
         return disponiveis;
     }
 
+    private boolean possuiConflito(
+            List<Agendamento> consultas,
+            LocalTime inicio, LocalTime fim,
+            Long idIgnorado) {
+
+        for (Agendamento consulta : consultas) {
+
+            if (consulta.getId().equals(idIgnorado)) {
+                continue;
+            }
+
+            if (inicio.isBefore(consulta.getHoraFim()) &&
+                    fim.isAfter(consulta.getHoraInicio())) {
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void validarAgendamento(
+            Long pacienteId, Long profissionalId,
+            Long unidadeId, LocalDate data,
+            LocalTime hora, Long idIgnorado) {
+
+        if (data == null || hora == null) {
+            throw new IllegalArgumentException(
+                    "Informe a data e o horario.");
+        }
+
+        if (!listarHorariosDisponiveis(
+                unidadeId, profissionalId, data, idIgnorado)
+                .contains(hora)) {
+
+            throw new IllegalArgumentException(
+                    "Horario indisponivel para este profissional.");
+        }
+
+        List<Agendamento> consultasPaciente =
+                agendamentoRepository
+                        .findByPacienteIdAndDataConsultaAndStatusNot(
+                                pacienteId, data,
+                                StatusAgendamento.CANCELADO);
+
+        if (possuiConflito(
+                consultasPaciente, hora,
+                hora.plusMinutes(30), idIgnorado)) {
+
+            throw new IllegalArgumentException(
+                    "O paciente ja possui uma consulta nesse horario.");
+        }
+    }
+
     public AgendamentoResponseDTO agendar(AgendamentoRequestDTO dto) {
-        if (dto.getDataConsulta() == null || dto.getHoraInicio() == null) {
-            throw new IllegalArgumentException("Data e horário da consulta são obrigatórios.");
+
+        if (dto.getPacienteId() == null ||
+                dto.getProfissionalId() == null ||
+                dto.getUnidadeSaudeId() == null) {
+
+            throw new IllegalArgumentException(
+                    "Preencha os campos obrigatorios.");
         }
 
-        LocalDateTime dataHoraConsulta = LocalDateTime.of(dto.getDataConsulta(), dto.getHoraInicio());
-        if (dataHoraConsulta.isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Não é possível agendar em uma data/horário passado.");
+        Usuario paciente = usuarioRepository
+                .findById(dto.getPacienteId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Paciente nao encontrado."));
+
+        Usuario profissional = usuarioRepository
+                .findById(dto.getProfissionalId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Profissional nao encontrado."));
+
+        UnidadeSaude unidade = unidadeRepository
+                .findById(dto.getUnidadeSaudeId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Unidade nao encontrada."));
+
+        if (paciente.getTipo() != TipoUsuario.PACIENTE ||
+                profissional.getTipo() != TipoUsuario.PROFISSIONAL) {
+
+            throw new IllegalArgumentException(
+                    "Tipos de usuarios invalidos.");
         }
 
-        boolean ocupado = agendamentoRepository.existsByProfissionalIdAndDataConsultaAndHoraInicioAndStatusNot(
-                dto.getProfissionalId(), dto.getDataConsulta(), dto.getHoraInicio(), StatusAgendamento.CANCELADO);
-
-        if (ocupado) {
-            throw new IllegalStateException("Este horário já está ocupado para o profissional selecionado.");
-        }
-
-        Usuario paciente = usuarioRepository.findById(dto.getPacienteId())
-                .orElseThrow(() -> new IllegalArgumentException("Paciente não encontrado."));
-        Usuario profissional = usuarioRepository.findById(dto.getProfissionalId())
-                .orElseThrow(() -> new IllegalArgumentException("Profissional não encontrado."));
-        UnidadeSaude unidade = unidadeRepository.findById(dto.getUnidadeSaudeId())
-                .orElseThrow(() -> new IllegalArgumentException("Unidade de saúde não encontrada."));
+        validarAgendamento(
+                paciente.getId(),
+                profissional.getId(),
+                unidade.getId(),
+                dto.getDataConsulta(),
+                dto.getHoraInicio(),
+                null);
 
         Agendamento agendamento = new Agendamento();
+
         agendamento.setPaciente(paciente);
         agendamento.setProfissional(profissional);
         agendamento.setUnidadeSaude(unidade);
@@ -106,53 +206,74 @@ public class AgendamentoService {
         agendamento.setObservacao(dto.getObservacao());
         agendamento.setStatus(StatusAgendamento.AGENDADO);
 
-        return toResponseDTO(agendamentoRepository.save(agendamento));
+        return toResponseDTO(
+                agendamentoRepository.save(agendamento));
     }
 
-    public AgendamentoResponseDTO remarcar(Long agendamentoId, RemarcarAgendamentoDTO dto) {
-        if (dto.getNovaDataConsulta() == null || dto.getNovaHoraInicio() == null) {
-            throw new IllegalArgumentException("Nova data e horário são obrigatórios.");
-        }
+    public AgendamentoResponseDTO remarcar(
+            Long agendamentoId, RemarcarAgendamentoDTO dto) {
 
         Agendamento agendamento = buscarEntidade(agendamentoId);
 
-        if (agendamento.getStatus() == StatusAgendamento.CANCELADO
-                || agendamento.getStatus() == StatusAgendamento.CONCLUIDO) {
-            throw new IllegalStateException("Não é possível remarcar uma consulta cancelada ou concluída.");
+        if (agendamento.getStatus() != StatusAgendamento.AGENDADO) {
+            throw new IllegalArgumentException(
+                    "Esta consulta nao pode ser remarcada.");
         }
 
-        LocalDateTime novaDataHora = LocalDateTime.of(dto.getNovaDataConsulta(), dto.getNovaHoraInicio());
-        if (novaDataHora.isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Não é possível remarcar para uma data/horário passado.");
-        }
-
-        boolean ocupado = agendamentoRepository.existsByProfissionalIdAndDataConsultaAndHoraInicioAndStatusNot(
+        validarAgendamento(
+                agendamento.getPaciente().getId(),
                 agendamento.getProfissional().getId(),
+                agendamento.getUnidadeSaude().getId(),
                 dto.getNovaDataConsulta(),
                 dto.getNovaHoraInicio(),
-                StatusAgendamento.CANCELADO);
-
-        if (ocupado) {
-            throw new IllegalStateException("O novo horário escolhido já está ocupado.");
-        }
+                agendamentoId);
 
         agendamento.setDataConsulta(dto.getNovaDataConsulta());
         agendamento.setHoraInicio(dto.getNovaHoraInicio());
-        agendamento.setHoraFim(dto.getNovaHoraInicio().plusMinutes(30));
+        agendamento.setHoraFim(
+                dto.getNovaHoraInicio().plusMinutes(30));
 
-        return toResponseDTO(agendamentoRepository.save(agendamento));
+        return toResponseDTO(
+                agendamentoRepository.save(agendamento));
     }
 
     public AgendamentoResponseDTO cancelar(Long agendamentoId) {
+
         Agendamento agendamento = buscarEntidade(agendamentoId);
+
+        if (agendamento.getStatus() != StatusAgendamento.AGENDADO) {
+            throw new IllegalArgumentException(
+                    "Esta consulta nao pode ser cancelada.");
+        }
+
         agendamento.setStatus(StatusAgendamento.CANCELADO);
-        return toResponseDTO(agendamentoRepository.save(agendamento));
+
+        return toResponseDTO(
+                agendamentoRepository.save(agendamento));
     }
 
     public AgendamentoResponseDTO concluir(Long agendamentoId) {
+
         Agendamento agendamento = buscarEntidade(agendamentoId);
+
+        if (agendamento.getStatus() != StatusAgendamento.AGENDADO) {
+            throw new IllegalArgumentException(
+                    "Esta consulta nao pode ser concluida.");
+        }
+
+        if (LocalDateTime.of(
+                        agendamento.getDataConsulta(),
+                        agendamento.getHoraFim())
+                .isAfter(LocalDateTime.now())) {
+
+            throw new IllegalArgumentException(
+                    "A consulta ainda nao terminou.");
+        }
+
         agendamento.setStatus(StatusAgendamento.CONCLUIDO);
-        return toResponseDTO(agendamentoRepository.save(agendamento));
+
+        return toResponseDTO(
+                agendamentoRepository.save(agendamento));
     }
 
     public List<AgendamentoResponseDTO> listarPorPaciente(Long pacienteId) {
