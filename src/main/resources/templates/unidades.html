@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -10,67 +11,114 @@
 <body>
   <header>
     <div class="header-inner">
-      <!-- Links .html são somente para prévia local. Trocar por th:href com as rotas reais. -->
-      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">+</span><span>Conecta<span class="brand-accent">Saúde</span></span></a>
+      <a class="brand" href="index.html" th:href="@{/}">
+        <span class="brand-mark" aria-hidden="true">+</span>
+        <span>Conecta<span class="brand-accent">Saúde</span></span>
+      </a>
+
       <nav aria-label="Navegação principal">
-        <a href="index.html">Início</a>
-        <a href="unidades.html" class="active" aria-current="page">Unidades</a>
-        <a href="login.html">Entrar</a>
-        <a href="cadastro.html" class="nav-cta">Criar conta</a>
+        <a href="index.html" th:href="@{/}">Início</a>
+        <a href="unidades.html" th:href="@{/unidades}" class="active" aria-current="page">Unidades</a>
+        <a href="login.html" th:href="@{/login}">Entrar</a>
+        <a href="cadastro.html" th:href="@{/cadastro}" class="nav-cta">Criar conta</a>
       </nav>
     </div>
   </header>
+
   <main class="inner-page">
     <div class="page-heading">
       <span class="eyebrow">REDE DE ATENDIMENTO</span>
       <h1>Unidades de saúde</h1>
-    <p class="description">Consulte os locais de atendimento e a situação da espera.</p>
+      <p class="description">
+        Consulte os locais de atendimento e a situação da espera.
+      </p>
     </div>
+
+    <!-- Formulário de pesquisa -->
     <section class="panel">
-      <!-- Confirmar rota GET e nome do parâmetro de pesquisa no Controller. -->
-      <form class="search-row" method="get" data-pendente>
+      <form class="search-row" method="get" th:action="@{/unidades}">
         <div>
           <label for="pesquisa">Pesquisar unidade</label>
-          <input id="pesquisa" type="search" placeholder="Nome da unidade">
+
+          <input id="pesquisa"
+                 name="termoPesquisa"
+                 type="search"
+                 th:value="${termoPesquisa}"
+                 placeholder="Nome da unidade">
         </div>
-        <button class="btn" type="submit" disabled>Pesquisar</button>
+
+        <button class="btn" type="submit">Pesquisar</button>
       </form>
     </section>
-    <!-- Contrato PROPOSTO do Model: unidades (lista de UnidadeSaude). -->
-    <p class="preview-label" th:remove="all">Prévia visual · dados ilustrativos</p>
+
+    <!-- Listagem das unidades retornadas pelo Controller -->
     <div class="unit-list">
-      <article class="unit-item unit-card" th:each="unidade : ${unidades}">
-        <span class="feature-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V5h14v16M9 9h6m-3-3v6M10 21v-5h4v5"/></svg></span>
+
+      <article class="unit-item unit-card"
+               th:each="unidade : ${unidades}">
+
+        <span class="feature-icon" aria-hidden="true">
+          <svg width="25" height="25" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18M5 21V5h14v16M9 9h6m-3-3v6M10 21v-5h4v5"/>
+          </svg>
+        </span>
+
         <h2 th:text="${unidade.nome}">Unidade Central</h2>
-        <p th:text="${unidade.endereco}">Centro · Endereço ilustrativo</p>
-        <p class="waiting">Pessoas aguardando: <strong class="number" th:text="${unidade.quantidadePessoasEsperando}">12</strong></p>
-        <p>Capacidade: <span th:text="${unidade.capacidadeEspera}">30</span></p>
-        <!-- Inserir aqui o status calculado pela Service, após conferir seu retorno. -->
-        <!-- Inserir th:href com a rota real de detalhes e unidade.id. -->
-        <a class="btn" href="unidade-detalhes.html" th:remove="all">Ver detalhes</a>
-        <span class="note" hidden th:attr="hidden=${null}">Link de detalhes pendente de integração.</span>
-      </article>
-      <article class="unit-item unit-card" th:remove="all">
-        <span class="feature-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V5h14v16M9 9h6m-3-3v6M10 21v-5h4v5"/></svg></span>
-        <h2>Unidade Norte</h2><p>Bairro Norte · Endereço ilustrativo</p>
-        <p class="waiting">Pessoas aguardando: <strong class="number">5</strong></p>
-        <p>Capacidade: <span>20</span></p>
-        <span class="note">Exemplo de unidade</span>
-      </article>
-      <article class="unit-item unit-card" th:remove="all">
-        <span class="feature-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V5h14v16M9 9h6m-3-3v6M10 21v-5h4v5"/></svg></span>
-        <h2>Unidade Sul</h2><p>Bairro Sul · Endereço ilustrativo</p>
-        <p class="waiting">Pessoas aguardando: <strong class="number">18</strong></p>
-        <p>Capacidade: <span>25</span></p>
-        <span class="note">Exemplo de unidade</span>
+
+        <p th:text="${unidade.endereco}">Endereço da unidade</p>
+
+        <p class="waiting">
+          Pessoas aguardando:
+          <strong class="number"
+                  th:text="${unidade.quantidadePessoasEsperando}">
+            12
+          </strong>
+        </p>
+
+        <p>
+          Capacidade:
+          <span th:text="${unidade.capacidadeEspera}">30</span>
+        </p>
+
+        <p>
+          Situação:
+          <span class="status"
+                th:text="${unidade.statusLotacao}">
+            TRANQUILO
+          </span>
+        </p>
+
+        <a class="btn"
+           href="unidade-detalhes.html"
+           th:href="@{/unidades/{id}(id=${unidade.id})}">
+          Ver detalhes
+        </a>
+
       </article>
     </div>
-    <p class="empty" hidden th:attr="hidden=${unidades != null and !#lists.isEmpty(unidades) ? 'hidden' : null}">Nenhuma unidade disponível para exibição.</p>
+
+    <!-- Mensagem quando não houver resultados -->
+    <p class="empty"
+       th:if="${unidades == null or #lists.isEmpty(unidades)}">
+      Nenhuma unidade de saúde encontrada.
+    </p>
+
   </main>
+
   <footer>
     <div class="footer-inner">
-      <div><strong>ConectaSaúde</strong><p>Informação e organização para o seu atendimento.</p></div>
-      <div class="footer-links"><a href="index.html">Início</a><a href="unidades.html">Unidades</a><span>Projeto acadêmico</span></div>
+      <div>
+        <strong>ConectaSaúde</strong>
+        <p>Informação e organização para o seu atendimento.</p>
+      </div>
+
+      <div class="footer-links">
+        <a href="index.html" th:href="@{/}">Início</a>
+        <a href="unidades.html" th:href="@{/unidades}">Unidades</a>
+        <span>Projeto acadêmico</span>
+      </div>
     </div>
   </footer>
 </body>
