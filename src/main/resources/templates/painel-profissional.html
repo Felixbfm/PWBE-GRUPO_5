@@ -60,8 +60,8 @@
                 </tr>
                 <tr th:each="consulta : ${consultas}">
                     <td th:text="${consulta.horaInicio}">08:00</td>
-                    <td th:text="${consulta.pacienteNome}">Nome do paciente</td>
-                    <td th:text="${consulta.unidadeNome}">Unidade</td>
+                    <td th:text="${consulta.nomePaciente}">Nome do paciente</td>
+                    <td th:text="${consulta.nomeUnidade}">Unidade</td>
                     <td><span class="table-status" th:text="${consulta.status}">Agendada</span></td>
                 </tr>
                 </tbody>

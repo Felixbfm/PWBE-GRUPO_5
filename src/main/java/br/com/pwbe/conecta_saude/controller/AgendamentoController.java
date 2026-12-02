@@ -321,4 +321,90 @@ public class AgendamentoController {
 
         return false;
     }
+    @GetMapping("/agenda")
+    public String agenda(
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate data,
+            HttpSession session,
+            Model model) {
+
+        UsuarioResponseDTO usuario = usuarioLogado(session);
+
+        if (usuario == null) {
+            return "redirect:/usuarios/login";
+        }
+
+        if (usuario.tipo() != TipoUsuario.PROFISSIONAL) {
+            return "redirect:/";
+        }
+
+        if (data == null) {
+            data = LocalDate.now();
+        }
+
+        model.addAttribute("data", data);
+
+        model.addAttribute("consultas",
+                agendamentoService.listarPorProfissionalEDia(
+                        usuario.id(), data));
+
+        model.addAttribute("totalConsultasHoje",
+                agendamentoService.listarPorProfissionalEDia(
+                        usuario.id(), LocalDate.now()).size());
+
+        model.addAttribute("totalProximasConsultas",
+                agendamentoService.listarProximosDoProfissional(
+                        usuario.id()).size());
+
+        return "painel-profissional";
+    }
+
+    @PostMapping("/concluir/{id}")
+    public String concluir(
+            @PathVariable Long id,
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate data,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        UsuarioResponseDTO usuario = usuarioLogado(session);
+
+        if (usuario == null) {
+            return "redirect:/usuarios/login";
+        }
+
+        if (usuario.tipo() != TipoUsuario.PROFISSIONAL) {
+            return "redirect:/";
+        }
+
+        for (AgendamentoResponseDTO consulta :
+                agendamentoService.listarPorProfissionalEDia(
+                        usuario.id(), data)) {
+
+            if (consulta.id().equals(id) &&
+                    consulta.status() == StatusAgendamento.AGENDADO &&
+                    !LocalDateTime.of(consulta.dataConsulta(),
+                                    consulta.horaFim())
+                            .isAfter(LocalDateTime.now())) {
+
+                agendamentoService.concluir(id);
+
+                redirectAttributes.addFlashAttribute(
+                        "sucesso", "Consulta concluída.");
+
+                redirectAttributes.addAttribute("data", data);
+
+                return "redirect:/agendamentos/agenda";
+            }
+        }
+
+        redirectAttributes.addFlashAttribute(
+                "erro", "Não é possível concluir esta consulta.");
+
+        redirectAttributes.addAttribute("data", data);
+
+        return "redirect:/agendamentos/agenda";
+    }
 }
