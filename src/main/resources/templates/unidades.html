@@ -5,57 +5,95 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Unidades | ConectaSaúde</title>
-  <link rel="stylesheet" href="../static/css/style.css" th:href="@{/css/style.css}">
-  <script src="../static/js/app.js" th:src="@{/js/app.js}" defer></script>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <a class="brand" href="index.html" th:href="@{/}">
-        <span class="brand-mark" aria-hidden="true">+</span>
-        <span>Conecta<span class="brand-accent">Saúde</span></span>
-      </a>
+<header>
+  <div class="header-inner">
 
-      <nav aria-label="Navegação principal">
-        <a href="index.html" th:href="@{/}">Início</a>
-        <a href="unidades.html" th:href="@{/unidades}" class="active" aria-current="page">Unidades</a>
-        <a href="login.html" th:href="@{/login}">Entrar</a>
-        <a href="cadastro.html" th:href="@{/cadastro}" class="nav-cta">Criar conta</a>
-      </nav>
-    </div>
-  </header>
+    <a class="brand" th:href="@{/}">
+      <span class="brand-mark" aria-hidden="true">+</span>
+      <span>Conecta<span class="brand-accent">Saúde</span></span>
+    </a>
 
-  <main class="inner-page">
-    <div class="page-heading">
-      <span class="eyebrow">REDE DE ATENDIMENTO</span>
-      <h1>Unidades de saúde</h1>
-      <p class="description">
-        Consulte os locais de atendimento e a situação da espera.
-      </p>
-    </div>
+    <nav aria-label="Navegação principal">
 
-    <!-- Formulário de pesquisa -->
-    <section class="panel">
-      <form class="search-row" method="get" th:action="@{/unidades}">
-        <div>
-          <label for="pesquisa">Pesquisar unidade</label>
+      <a th:href="@{/}">Início</a>
+      <a th:href="@{/unidades}" class="active">Unidades</a>
 
-          <input id="pesquisa"
-                 name="termoPesquisa"
-                 type="search"
-                 th:value="${termoPesquisa}"
-                 placeholder="Nome da unidade">
-        </div>
+      <th:block th:if="${session.usuarioLogado == null}">
+        <a th:href="@{/usuarios/login}">Entrar</a>
+        <a th:href="@{/usuarios/cadastro}" class="nav-cta">Criar conta</a>
+      </th:block>
 
-        <button class="btn" type="submit">Pesquisar</button>
-      </form>
-    </section>
+      <th:block th:if="${session.usuarioLogado != null}">
 
-    <!-- Listagem das unidades retornadas pelo Controller -->
-    <div class="unit-list">
+        <a th:if="${session.usuarioLogado.tipo.name() == 'PACIENTE'}"
+           th:href="@{/agendamentos/minhas-consultas}">
+          Minhas consultas
+        </a>
 
-      <article class="unit-item unit-card"
-               th:each="unidade : ${unidades}">
+        <a th:if="${session.usuarioLogado.tipo.name() == 'PROFISSIONAL'}"
+           th:href="@{/agendamentos/agenda}">
+          Minha agenda
+        </a>
+
+        <a th:if="${session.usuarioLogado.tipo.name() == 'PROFISSIONAL'}"
+           th:href="@{/horarios}">
+          Meus horários
+        </a>
+
+        <a th:if="${session.usuarioLogado.tipo.name() == 'RECEPCIONISTA'}"
+           th:href="@{/recepcao}">
+          Painel da recepção
+        </a>
+
+        <form th:action="@{/usuarios/logout}" method="post">
+          <button class="btn" type="submit">Sair</button>
+        </form>
+
+      </th:block>
+
+    </nav>
+  </div>
+</header>
+
+<main class="inner-page">
+
+  <div class="page-heading">
+    <span class="eyebrow">REDE DE ATENDIMENTO</span>
+    <h1>Unidades de saúde</h1>
+    <p class="description">
+      Consulte os locais de atendimento e a situação da espera.
+    </p>
+  </div>
+
+  <!-- Formulário de pesquisa -->
+  <section class="panel">
+
+    <form class="search-row" method="get" th:action="@{/unidades}">
+
+      <div>
+        <label for="pesquisa">Pesquisar unidade</label>
+
+        <input id="pesquisa"
+               name="pesquisa"
+               type="search"
+               th:value="${pesquisa}"
+               placeholder="Nome da unidade">
+      </div>
+
+      <button class="btn" type="submit">Pesquisar</button>
+
+    </form>
+  </section>
+
+  <!-- Listagem das unidades -->
+  <div class="unit-list">
+
+    <article class="unit-item unit-card"
+             th:each="unidade : ${unidades}">
 
         <span class="feature-icon" aria-hidden="true">
           <svg width="25" height="25" viewBox="0 0 24 24"
@@ -65,61 +103,63 @@
           </svg>
         </span>
 
-        <h2 th:text="${unidade.nome}">Unidade Central</h2>
+      <h2 th:text="${unidade.nome}">Unidade Central</h2>
 
-        <p th:text="${unidade.endereco}">Endereço da unidade</p>
+      <p th:text="${unidade.endereco}">Endereço da unidade</p>
 
-        <p class="waiting">
-          Pessoas aguardando:
-          <strong class="number"
-                  th:text="${unidade.quantidadePessoasEsperando}">
-            12
-          </strong>
-        </p>
+      <p class="waiting">
+        Pessoas aguardando:
+        <strong class="number"
+                th:text="${unidade.quantidadePessoasEsperando}">
+          12
+        </strong>
+      </p>
 
-        <p>
-          Capacidade:
-          <span th:text="${unidade.capacidadeEspera}">30</span>
-        </p>
+      <p>
+        Capacidade:
+        <span th:text="${unidade.capacidadeEspera}">30</span>
+      </p>
 
-        <p>
-          Situação:
-          <span class="status"
-                th:text="${unidade.statusLotacao}">
+      <p>
+        Situação:
+        <span class="status"
+              th:text="${unidade.statusLotacao}">
             TRANQUILO
           </span>
-        </p>
+      </p>
 
-        <a class="btn"
-           href="unidade-detalhes.html"
-           th:href="@{/unidades/{id}(id=${unidade.id})}">
-          Ver detalhes
-        </a>
+      <a class="btn"
+         th:href="@{/unidades/{id}(id=${unidade.id})}">
+        Ver detalhes
+      </a>
 
-      </article>
+    </article>
+
+  </div>
+
+  <p class="empty"
+     th:if="${unidades == null or #lists.isEmpty(unidades)}">
+    Nenhuma unidade de saúde encontrada.
+  </p>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+
+    <div>
+      <strong>ConectaSaúde</strong>
+      <p>Informação e organização para o seu atendimento.</p>
     </div>
 
-    <!-- Mensagem quando não houver resultados -->
-    <p class="empty"
-       th:if="${unidades == null or #lists.isEmpty(unidades)}">
-      Nenhuma unidade de saúde encontrada.
-    </p>
-
-  </main>
-
-  <footer>
-    <div class="footer-inner">
-      <div>
-        <strong>ConectaSaúde</strong>
-        <p>Informação e organização para o seu atendimento.</p>
-      </div>
-
-      <div class="footer-links">
-        <a href="index.html" th:href="@{/}">Início</a>
-        <a href="unidades.html" th:href="@{/unidades}">Unidades</a>
-        <span>Projeto acadêmico</span>
-      </div>
+    <div class="footer-links">
+      <a th:href="@{/}">Início</a>
+      <a th:href="@{/unidades}">Unidades</a>
+      <span>Projeto acadêmico</span>
     </div>
-  </footer>
+
+  </div>
+</footer>
+
 </body>
 </html>

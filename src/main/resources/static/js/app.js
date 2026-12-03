@@ -6,11 +6,3 @@ document.querySelectorAll('[data-mostrar-senha]').forEach(function (checkbox) {
     senha.type = checkbox.checked ? 'text' : 'password';
   });
 });
-
-// Bloquear temporariamente os formulários
-// que ainda não estão integrados ao back-end
-document.querySelectorAll('form[data-pendente]').forEach(function (form) {
-  form.addEventListener('submit', function (event) {
-    event.preventDefault();
-  });
-});

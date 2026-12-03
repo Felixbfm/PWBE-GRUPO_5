@@ -1,60 +1,164 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Agendamento | ConectaSaúde</title>
-  <link rel="stylesheet" href="../static/css/style.css" th:href="@{/css/style.css}">
-  <script src="../static/js/app.js" th:src="@{/js/app.js}" defer></script>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <!-- Links .html são somente para prévia local. Trocar por th:href com as rotas reais. -->
-      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">+</span><span>Conecta<span class="brand-accent">Saúde</span></span></a>
-      <nav aria-label="Navegação principal">
-        <a href="index.html">Início</a>
-        <a href="unidades.html">Unidades</a>
-        <a href="agendamento.html" class="active" aria-current="page">Agendar</a>
-        <a href="minhas-consultas.html">Minhas consultas</a>
-      </nav>
-    </div>
-  </header>
-  <main class="inner-page">
-    <section class="panel form-card">
-      <h1>Agendar consulta</h1>
-      <p class="description">Informe a unidade, o profissional e o horário desejado.</p>
-      <!-- Contratos de listas PROPOSTOS: unidades e profissionais. Confirmar DTO e rota POST. -->
-      <form method="post" data-pendente>
-        <div class="field">
-          <label for="unidade">Unidade de saúde</label>
-          <select id="unidade" required>
-            <option value="">Selecione a unidade</option>
-            <option th:each="unidade : ${unidades}" th:value="${unidade.id}" th:text="${unidade.nome}" disabled th:attr="disabled=${null}">Unidade</option>
-          </select>
-        </div>
+<header>
+  <div class="header-inner">
+    <a class="brand" th:href="@{/}">
+      <span class="brand-mark">+</span>
+      <span>Conecta<span class="brand-accent">Saúde</span></span>
+    </a>
+
+    <nav aria-label="Navegação principal">
+      <a th:href="@{/}">Início</a>
+      <a th:href="@{/unidades}">Unidades</a>
+      <a th:href="@{/agendamentos/novo}" class="active">Agendar</a>
+      <a th:href="@{/agendamentos/minhas-consultas}">Minhas consultas</a>
+      <form th:action="@{/usuarios/logout}" method="post">
+        <button class="btn" type="submit">Sair</button>
+      </form>
+    </nav>
+  </div>
+</header>
+
+<main class="inner-page">
+  <section class="panel form-card">
+    <h1>Agendar consulta</h1>
+    <p class="description">
+      Informe a unidade, o profissional e o horário desejado.
+    </p>
+
+    <p th:if="${erro != null}" th:text="${erro}"
+       style="color: #b91c1c;"></p>
+
+    <!-- Seleção da unidade -->
+    <form method="get" th:action="@{/agendamentos/novo}">
+      <div class="field">
+        <label for="unidade">Unidade de saúde</label>
+        <select id="unidade" name="unidadeSaudeId" required>
+          <option value="">Selecione a unidade</option>
+          <option th:each="u : ${unidades}"
+                  th:value="${u.id}"
+                  th:text="${u.nome}"
+                  th:selected="${u.id == agendamento.unidadeSaudeId}">
+          </option>
+        </select>
+      </div>
+
+      <button class="btn full" type="submit">
+        Selecionar unidade
+      </button>
+    </form>
+
+    <!-- Seleção do profissional e da data -->
+    <div th:if="${agendamento.unidadeSaudeId != null}"
+         style="margin-top: 20px;">
+
+      <p th:if="${#lists.isEmpty(profissionais)}">
+        Nenhum profissional disponível nesta unidade.
+      </p>
+
+      <form method="get"
+            th:action="@{/agendamentos/novo}"
+            th:unless="${#lists.isEmpty(profissionais)}">
+
+        <input type="hidden" name="unidadeSaudeId"
+               th:value="${agendamento.unidadeSaudeId}">
+
         <div class="field">
           <label for="profissional">Profissional</label>
-          <select id="profissional" required>
+
+          <select id="profissional" name="profissionalId" required>
             <option value="">Selecione o profissional</option>
-            <option th:each="profissional : ${profissionais}" th:value="${profissional.id}" th:text="${profissional.nome}" disabled th:attr="disabled=${null}">Profissional</option>
+            <option th:each="p : ${profissionais}"
+                    th:value="${p.id}"
+                    th:text="${p.nome + ' - ' + p.especialidade}"
+                    th:selected="${p.id == agendamento.profissionalId}">
+            </option>
           </select>
         </div>
-        <div class="form-row">
-          <div class="field"><label for="dataConsulta">Data</label><input id="dataConsulta" type="date" required></div>
-          <div class="field"><label for="horaInicio">Horário</label><input id="horaInicio" type="time" required></div>
+
+        <div class="field">
+          <label for="dataConsulta">Data da consulta</label>
+          <input id="dataConsulta" name="dataConsulta"
+                 type="date"
+                 th:value="${agendamento.dataConsulta}"
+                 th:min="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+                 required>
         </div>
-        <div class="field"><label for="observacao">Observação (opcional)</label><textarea id="observacao" rows="3"></textarea></div>
-        <button class="btn full" type="submit" disabled>Confirmar agendamento</button>
-        <p class="note">Disponibilidade, duração e conflitos de horários serão validados pelo back-end.</p>
+
+        <button class="btn full" type="submit">
+          Consultar horários
+        </button>
       </form>
-    </section>
-  </main>
-  <footer>
-    <div class="footer-inner">
-      <div><strong>ConectaSaúde</strong><p>Informação e organização para o seu atendimento.</p></div>
-      <div class="footer-links"><a href="index.html">Início</a><a href="unidades.html">Unidades</a><span>Projeto acadêmico</span></div>
     </div>
-  </footer>
+
+    <!-- Confirmação do agendamento -->
+    <div th:if="${agendamento.profissionalId != null and agendamento.dataConsulta != null}"
+         style="margin-top: 20px;">
+
+      <p th:if="${#lists.isEmpty(horariosDisponiveis)}">
+        Nenhum horário disponível para a data selecionada.
+      </p>
+
+      <form method="post"
+            th:action="@{/agendamentos/novo}"
+            th:unless="${#lists.isEmpty(horariosDisponiveis)}">
+
+        <input type="hidden" name="unidadeSaudeId"
+               th:value="${agendamento.unidadeSaudeId}">
+
+        <input type="hidden" name="profissionalId"
+               th:value="${agendamento.profissionalId}">
+
+        <input type="hidden" name="dataConsulta"
+               th:value="${agendamento.dataConsulta}">
+
+        <div class="field">
+          <label for="horaInicio">Horário disponível</label>
+
+          <select id="horaInicio" name="horaInicio" required>
+            <option value="">Selecione o horário</option>
+
+            <option th:each="hora : ${horariosDisponiveis}"
+                    th:value="${hora}"
+                    th:text="${hora}">
+            </option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="observacao">Observação (opcional)</label>
+          <textarea id="observacao" name="observacao"
+                    rows="3"></textarea>
+        </div>
+
+        <button class="btn full" type="submit">
+          Confirmar agendamento
+        </button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <strong>ConectaSaúde</strong>
+      <p>Informação e organização para o seu atendimento.</p>
+    </div>
+    <div class="footer-links">
+      <a th:href="@{/}">Início</a>
+      <a th:href="@{/unidades}">Unidades</a>
+      <span>Projeto acadêmico</span>
+    </div>
+  </div>
+</footer>
 </body>
 </html>

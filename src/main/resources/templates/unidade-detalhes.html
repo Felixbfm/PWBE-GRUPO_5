@@ -5,52 +5,86 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Detalhes da unidade | ConectaSaúde</title>
-  <link rel="stylesheet" href="../static/css/style.css" th:href="@{/css/style.css}">
-  <script src="../static/js/app.js" th:src="@{/js/app.js}" defer></script>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
 
-      <a class="brand" href="index.html" th:href="@{/}">
-        <span class="brand-mark" aria-hidden="true">+</span>
-        <span>Conecta<span class="brand-accent">Saúde</span></span>
-      </a>
+<header>
+  <div class="header-inner">
 
-      <nav aria-label="Navegação principal">
-        <a href="index.html" th:href="@{/}">Início</a>
-        <a href="unidades.html" th:href="@{/unidades}">Unidades</a>
-        <a href="login.html" th:href="@{/login}">Entrar</a>
-        <a href="cadastro.html" th:href="@{/cadastro}" class="nav-cta">Criar conta</a>
-      </nav>
-
-    </div>
-  </header>
-
-  <main class="inner-page">
-
-    <a href="unidades.html" th:href="@{/unidades}">
-      Voltar para unidades
+    <a class="brand" th:href="@{/}">
+      <span class="brand-mark" aria-hidden="true">+</span>
+      <span>Conecta<span class="brand-accent">Saúde</span></span>
     </a>
 
-    <!-- Informações da unidade -->
-    <section class="panel" th:if="${unidade != null}">
+    <nav aria-label="Navegação principal">
 
-      <h1 th:text="${unidade.nome}">Unidade Central</h1>
+      <a th:href="@{/}">Início</a>
+      <a th:href="@{/unidades}" class="active">Unidades</a>
 
-      <p>
-        <strong>Endereço:</strong>
-        <span th:text="${unidade.endereco}">—</span>
-      </p>
+      <th:block th:if="${session.usuarioLogado == null}">
+        <a th:href="@{/usuarios/login}">Entrar</a>
+        <a th:href="@{/usuarios/cadastro}" class="nav-cta">Criar conta</a>
+      </th:block>
 
-      <p>
-        <strong>Telefone:</strong>
-        <span th:text="${unidade.telefone}">—</span>
-      </p>
+      <th:block th:if="${session.usuarioLogado != null}">
 
-      <div class="unit-list">
+        <a th:if="${session.usuarioLogado.tipo.name() == 'PACIENTE'}"
+           th:href="@{/agendamentos/minhas-consultas}">
+          Minhas consultas
+        </a>
 
-        <div class="unit-item metric">
+        <a th:if="${session.usuarioLogado.tipo.name() == 'PROFISSIONAL'}"
+           th:href="@{/agendamentos/agenda}">
+          Minha agenda
+        </a>
+
+        <a th:if="${session.usuarioLogado.tipo.name() == 'PROFISSIONAL'}"
+           th:href="@{/horarios}">
+          Meus horários
+        </a>
+
+        <a th:if="${session.usuarioLogado.tipo.name() == 'RECEPCIONISTA'}"
+           th:href="@{/recepcao}">
+          Painel da recepção
+        </a>
+
+        <form th:action="@{/usuarios/logout}" method="post">
+          <button class="btn" type="submit">Sair</button>
+        </form>
+
+      </th:block>
+
+    </nav>
+
+  </div>
+</header>
+
+<main class="inner-page">
+
+  <a th:href="@{/unidades}">
+    Voltar para unidades
+  </a>
+
+  <!-- Informações da unidade -->
+  <section class="panel" th:if="${unidade != null}">
+
+    <h1 th:text="${unidade.nome}">Unidade Central</h1>
+
+    <p>
+      <strong>Endereço:</strong>
+      <span th:text="${unidade.endereco}">—</span>
+    </p>
+
+    <p>
+      <strong>Telefone:</strong>
+      <span th:text="${unidade.telefone}">—</span>
+    </p>
+
+    <div class="unit-list">
+
+      <div class="unit-item metric">
 
           <span class="feature-icon" aria-hidden="true">
             <svg width="25" height="25" viewBox="0 0 24 24"
@@ -61,16 +95,16 @@
             </svg>
           </span>
 
-          <p>Pessoas aguardando</p>
+        <p>Pessoas aguardando</p>
 
-          <strong class="number"
-                  th:text="${unidade.quantidadePessoasEsperando}">
-            12
-          </strong>
+        <strong class="number"
+                th:text="${unidade.quantidadePessoasEsperando}">
+          12
+        </strong>
 
-        </div>
+      </div>
 
-        <div class="unit-item metric">
+      <div class="unit-item metric">
 
           <span class="feature-icon" aria-hidden="true">
             <svg width="25" height="25" viewBox="0 0 24 24"
@@ -80,113 +114,131 @@
             </svg>
           </span>
 
-          <p>Capacidade de espera</p>
+        <p>Capacidade de espera</p>
 
-          <strong class="number"
-                  th:text="${unidade.capacidadeEspera}">
-            30
-          </strong>
+        <strong class="number"
+                th:text="${unidade.capacidadeEspera}">
+          30
+        </strong>
 
-        </div>
       </div>
 
-      <p>
-        <strong>Situação da lotação:</strong>
-        <span class="status" th:text="${unidade.statusLotacao}">
+    </div>
+
+    <p>
+      <strong>Situação da lotação:</strong>
+      <span class="status" th:text="${unidade.statusLotacao}">
           TRANQUILO
         </span>
-      </p>
+    </p>
 
-      <p class="note">
-        Última atualização:
-        <span th:text="${unidade.ultimaAtualizacao != null
+    <p class="note">
+      Última atualização:
+
+      <span th:text="${unidade.ultimaAtualizacao != null
                        ? #temporals.format(unidade.ultimaAtualizacao, 'dd/MM/yyyy HH:mm')
                        : 'Ainda não atualizada'}">
           —
         </span>
-      </p>
 
-    </section>
-
-    <!-- Especialidades disponíveis -->
-    <section class="panel" th:if="${unidade != null}">
-
-      <h2>Especialidades disponíveis</h2>
-
-      <div class="unit-list">
-
-        <article class="unit-item"
-                 th:each="especialidade : ${unidade.especialidades}">
-
-          <p th:text="${especialidade}">Clínica geral</p>
-
-        </article>
-
-      </div>
-
-      <p class="empty"
-         th:if="${unidade.especialidades == null or #lists.isEmpty(unidade.especialidades)}">
-        Nenhuma especialidade cadastrada nesta unidade.
-      </p>
-
-    </section>
-
-    <!-- Profissionais retornados pelo DTO -->
-    <section class="panel" th:if="${unidade != null}">
-
-      <h2>Profissionais da unidade</h2>
-
-      <div class="unit-list">
-
-        <article class="unit-item"
-                 th:each="profissional : ${unidade.profissionais}">
-
-          <h3 th:text="${profissional.nome}">
-            Nome do profissional
-          </h3>
-
-          <p th:text="${profissional.especialidade}">
-            Especialidade
-          </p>
-
-        </article>
-
-      </div>
-
-      <p class="empty"
-         th:if="${unidade.profissionais == null or #lists.isEmpty(unidade.profissionais)}">
-        Nenhum profissional cadastrado nesta unidade.
-      </p>
-
-      <div class="actions">
-        <a class="btn"
-           href="agendamento.html"
-           th:href="@{/agendamento}">
-          Agendar consulta
-        </a>
-      </div>
-
-    </section>
-
-    <p class="empty" th:if="${unidade == null}">
-      Unidade não encontrada.
     </p>
 
-  </main>
+  </section>
 
-  <footer>
-    <div class="footer-inner">
-      <div>
-        <strong>ConectaSaúde</strong>
-        <p>Informação e organização para o seu atendimento.</p>
-      </div>
+  <!-- Especialidades disponíveis -->
+  <section class="panel" th:if="${unidade != null}">
 
-      <div class="footer-links">
-        <a href="index.html" th:href="@{/}">Início</a>
-        <a href="unidades.html" th:href="@{/unidades}">Unidades</a>
-        <span>Projeto acadêmico</span>
-      </div>
+    <h2>Especialidades disponíveis</h2>
+
+    <div class="unit-list">
+
+      <article class="unit-item"
+               th:each="especialidade : ${unidade.especialidades}">
+
+        <p th:text="${especialidade}">Clínica geral</p>
+
+      </article>
+
     </div>
-  </footer>
+
+    <p class="empty"
+       th:if="${unidade.especialidades == null or #lists.isEmpty(unidade.especialidades)}">
+      Nenhuma especialidade cadastrada nesta unidade.
+    </p>
+
+  </section>
+
+  <!-- Profissionais da unidade -->
+  <section class="panel" th:if="${unidade != null}">
+
+    <h2>Profissionais da unidade</h2>
+
+    <div class="unit-list">
+
+      <article class="unit-item"
+               th:each="profissional : ${unidade.profissionais}">
+
+        <h3 th:text="${profissional.nome}">
+          Nome do profissional
+        </h3>
+
+        <p th:text="${profissional.especialidade}">
+          Especialidade
+        </p>
+
+      </article>
+
+    </div>
+
+    <p class="empty"
+       th:if="${unidade.profissionais == null or #lists.isEmpty(unidade.profissionais)}">
+      Nenhum profissional cadastrado nesta unidade.
+    </p>
+
+    <div class="actions">
+
+      <a class="btn"
+         th:if="${session.usuarioLogado == null}"
+         th:href="@{/usuarios/login}">
+        Entrar para agendar consulta
+      </a>
+
+      <th:block th:if="${session.usuarioLogado != null}">
+
+        <a class="btn"
+           th:if="${session.usuarioLogado.tipo.name() == 'PACIENTE'}"
+           th:href="@{/agendamentos/novo(unidadeSaudeId=${unidade.id})}">
+          Agendar consulta
+        </a>
+
+      </th:block>
+
+    </div>
+
+  </section>
+
+  <p class="empty" th:if="${unidade == null}">
+    Unidade não encontrada.
+  </p>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+
+    <div>
+      <strong>ConectaSaúde</strong>
+      <p>Informação e organização para o seu atendimento.</p>
+    </div>
+
+    <div class="footer-links">
+      <a th:href="@{/}">Início</a>
+      <a th:href="@{/unidades}">Unidades</a>
+      <span>Projeto acadêmico</span>
+    </div>
+
+  </div>
+</footer>
+
 </body>
 </html>

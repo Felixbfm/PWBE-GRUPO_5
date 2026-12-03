@@ -1,58 +1,165 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Minhas consultas | ConectaSaúde</title>
-  <link rel="stylesheet" href="../static/css/style.css" th:href="@{/css/style.css}">
-  <script src="../static/js/app.js" th:src="@{/js/app.js}" defer></script>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <!-- Links .html são somente para prévia local. Trocar por th:href com as rotas reais. -->
-      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">+</span><span>Conecta<span class="brand-accent">Saúde</span></span></a>
-      <nav aria-label="Navegação principal">
-        <a href="index.html">Início</a>
-        <a href="unidades.html">Unidades</a>
-        <a href="agendamento.html">Agendar</a>
-        <a href="minhas-consultas.html" class="active" aria-current="page">Minhas consultas</a>
-      </nav>
-    </div>
-  </header>
-  <main class="inner-page">
-    <div class="page-heading">
-      <span class="eyebrow">ÁREA DO PACIENTE</span>
-      <h1>Minhas consultas</h1>
+
+<header>
+  <div class="header-inner">
+    <a class="brand" th:href="@{/}">
+      <span class="brand-mark">+</span>
+      <span>Conecta<span class="brand-accent">Saúde</span></span>
+    </a>
+
+    <nav aria-label="Navegação principal">
+      <a th:href="@{/}">Início</a>
+      <a th:href="@{/unidades}">Unidades</a>
+      <a th:href="@{/agendamentos/novo}">Agendar</a>
+      <a th:href="@{/agendamentos/minhas-consultas}" class="active">
+        Minhas consultas
+      </a>
+
+      <form th:action="@{/usuarios/logout}" method="post">
+        <button class="btn" type="submit">Sair</button>
+      </form>
+    </nav>
+  </div>
+</header>
+
+<main class="inner-page">
+
+  <div class="page-heading">
+    <span class="eyebrow">ÁREA DO PACIENTE</span>
+    <h1>Minhas consultas</h1>
     <p class="description">Acompanhe os seus agendamentos.</p>
+  </div>
+
+  <p th:if="${sucesso != null}" th:text="${sucesso}"
+     style="color: green;"></p>
+
+  <p th:if="${erro != null}" th:text="${erro}"
+     style="color: #b91c1c;"></p>
+
+  <div class="actions">
+    <a th:href="@{/agendamentos/novo}" class="btn">
+      Nova consulta
+    </a>
+  </div>
+
+  <section class="panel">
+    <h2>Minhas consultas</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+        <tr>
+          <th>Data</th>
+          <th>Horário</th>
+          <th>Unidade</th>
+          <th>Profissional</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="consulta : ${agendamentos}">
+
+          <td th:text="${#temporals.format(consulta.dataConsulta, 'dd/MM/yyyy')}"></td>
+
+          <td>
+            <span th:text="${consulta.horaInicio}"></span>
+            -
+            <span th:text="${consulta.horaFim}"></span>
+          </td>
+
+          <td th:text="${consulta.nomeUnidade}"></td>
+
+          <td th:text="${consulta.nomeProfissional}"></td>
+
+          <td>
+                            <span class="status"
+                                  th:text="${consulta.status}">
+                            </span>
+          </td>
+
+          <td>
+            <div th:if="${consulta.status.name() == 'AGENDADO'}">
+
+              <form method="post"
+                    th:action="@{/agendamentos/cancelar/{id}(id=${consulta.id})}"
+                    onsubmit="return confirm('Deseja cancelar esta consulta?')">
+
+                <button class="btn btn-secondary" type="submit">
+                  Cancelar
+                </button>
+              </form>
+
+              <details style="margin-top: 12px;">
+                <summary>Remarcar</summary>
+
+                <form method="post"
+                      th:action="@{/agendamentos/remarcar/{id}(id=${consulta.id})}">
+
+                  <div class="field">
+                    <label>Nova data</label>
+                    <input type="date"
+                           name="novaDataConsulta"
+                           required>
+                  </div>
+
+                  <div class="field">
+                    <label>Novo horário</label>
+                    <input type="time"
+                           name="novaHoraInicio"
+                           required>
+                  </div>
+
+                  <button class="btn" type="submit">
+                    Confirmar
+                  </button>
+                </form>
+              </details>
+
+            </div>
+
+            <span th:unless="${consulta.status.name() == 'AGENDADO'}">
+                                —
+                            </span>
+          </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(agendamentos)}">
+          <td colspan="6">
+            Nenhuma consulta cadastrada.
+          </td>
+        </tr>
+        </tbody>
+      </table>
     </div>
-    <div class="actions"><a href="agendamento.html" class="btn">Nova consulta</a></div>
-    <section class="panel" >
-      <h2>Consultas agendadas</h2>
-      <!-- Contrato PROPOSTO: agendamentos (lista de Agendamento do paciente autenticado). -->
-      <p class="preview-label" th:remove="all">Prévia visual · dados ilustrativos</p>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Data</th><th>Horário</th><th>Unidade</th><th>Profissional</th><th>Status</th></tr></thead>
-          <tbody>
-            <tr th:each="consulta : ${agendamentos}">
-              <td th:text="${consulta.dataConsulta}">15/12/2026</td>
-              <td th:text="${consulta.horaInicio}">09:00</td>
-              <td th:text="${consulta.unidadeSaude.nome}">Unidade Central</td>
-              <td th:text="${consulta.profissional.nome}">Dra. Ana Lima</td>
-              <td><span class="status" th:text="${consulta.status}">AGENDADO</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="empty" hidden th:attr="hidden=${agendamentos != null and !#lists.isEmpty(agendamentos) ? 'hidden' : null}">Nenhuma consulta disponível para exibição.</p>
-    </section>
-  </main>
-  <footer>
-    <div class="footer-inner">
-      <div><strong>ConectaSaúde</strong><p>Informação e organização para o seu atendimento.</p></div>
-      <div class="footer-links"><a href="index.html">Início</a><a href="unidades.html">Unidades</a><span>Projeto acadêmico</span></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <strong>ConectaSaúde</strong>
+      <p>Informação e organização para o seu atendimento.</p>
     </div>
-  </footer>
+
+    <div class="footer-links">
+      <a th:href="@{/}">Início</a>
+      <a th:href="@{/unidades}">Unidades</a>
+      <span>Projeto acadêmico</span>
+    </div>
+  </div>
+</footer>
+
 </body>
 </html>

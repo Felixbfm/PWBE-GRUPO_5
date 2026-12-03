@@ -10,13 +10,12 @@
 <body>
   <header>
     <div class="header-inner">
-      <!-- Links .html são somente para prévia local. Trocar por th:href com as rotas reais. -->
-      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">+</span><span>Conecta<span class="brand-accent">Saúde</span></span></a>
+      <a class="brand" th:href="@{/}"><span class="brand-mark" aria-hidden="true">+</span><span>Conecta<span class="brand-accent">Saúde</span></span></a>
       <nav aria-label="Navegação principal">
-        <a href="index.html">Início</a>
-        <a href="unidades.html">Unidades</a>
-        <a href="login.html">Entrar</a>
-        <a href="cadastro.html" class="nav-cta active" aria-current="page">Criar conta</a>
+        <a th:href="@{/}">Início</a>
+        <a th:href="@{/unidades}">Unidades</a>
+        <a th:href="@{/usuarios/login}">Entrar</a>
+        <a th:href="@{/usuarios/cadastro}" class="nav-cta active" aria-current="page">Criar conta</a>
       </nav>
     </div>
   </header>
@@ -31,31 +30,51 @@
     <section class="panel form-card auth-form">
       <h1>Criar conta</h1>
       <p class="description">Cadastro destinado aos pacientes.</p>
-      <!-- Confirmar action e nomes dos campos com o DTO de cadastro. -->
-      <form method="post" data-pendente>
+      <p th:if="${erro != null}" th:text="${erro}"></p>
+
+      <form th:action="@{/usuarios/cadastro}"
+            th:object="${usuario}" method="post">
+
         <div class="field">
           <label for="nome">Nome completo</label>
-          <input id="nome" autocomplete="name" required>
+          <input id="nome" th:field="*{nome}"
+                 autocomplete="name" required>
         </div>
+
         <div class="field">
           <label for="email">E-mail</label>
-          <input id="email" type="email" autocomplete="email" required>
+          <input id="email" type="email"
+                 th:field="*{email}"
+                 autocomplete="email" required>
         </div>
+
         <div class="field">
           <label for="senha">Senha</label>
-          <input id="senha" type="password" autocomplete="new-password" required>
+          <input id="senha" type="password"
+                 name="senha" required>
         </div>
-        <label class="field"><input type="checkbox" data-mostrar-senha="senha"> Mostrar senha</label>
-        <button class="btn full" type="submit" disabled>Cadastrar</button>
-        <p class="note">O cadastro e a definição do tipo PACIENTE serão realizados pelo servidor.</p>
+
+        <div class="field">
+          <label for="confirmacaoSenha">Confirmar senha</label>
+          <input id="confirmacaoSenha" type="password"
+                 name="confirmacaoSenha" required>
+        </div>
+
+        <label class="field">
+          <input type="checkbox" data-mostrar-senha="senha">
+          Mostrar senha
+        </label>
+
+        <button class="btn full" type="submit">Cadastrar</button>
+
       </form>
-      <p class="note">Já tem conta? <a href="login.html">Entrar</a>.</p>
+      <p class="note">Já tem conta? <a th:href="@{/usuarios/login}">Entrar</a>.</p>
     </section>
   </main>
   <footer>
     <div class="footer-inner">
       <div><strong>ConectaSaúde</strong><p>Informação e organização para o seu atendimento.</p></div>
-      <div class="footer-links"><a href="index.html">Início</a><a href="unidades.html">Unidades</a><span>Projeto acadêmico</span></div>
+      <div class="footer-links"><a th:href="@{/}">Início</a><a th:href="@{/unidades}">Unidades</a><span>Projeto acadêmico</span></div>
     </div>
   </footer>
 </body>

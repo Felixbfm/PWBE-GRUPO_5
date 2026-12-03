@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title><!DOCTYPE html>
+        <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+        <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Erro | ConectaSaúde</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark">+</span>
+            <span>Conecta<span class="brand-accent">Saúde</span></span>
+        </a>
+    </div>
+</header>
+
+<main style="text-align: center; padding: 80px 20px;">
+
+    <h1 style="font-size: 96px; color: #19766b;"
+        th:text="${status}">
+        500
+    </h1>
+
+    <div th:switch="${status}">
+
+        <div th:case="404">
+            <h2>Página não encontrada</h2>
+            <p>A página que você procura não existe.</p>
+        </div>
+
+        <div th:case="403">
+            <h2>Acesso negado</h2>
+            <p>Você não possui permissão para acessar esta página.</p>
+        </div>
+
+        <div th:case="500">
+            <h2>Erro interno do servidor</h2>
+            <p>Ocorreu um problema ao processar sua solicitação.</p>
+        </div>
+
+        <div th:case="*">
+            <h2>Não foi possível concluir a solicitação</h2>
+            <p>Tente novamente.</p>
+        </div>
+
+    </div>
+
+    <div style="margin-top: 30px;">
+        <a class="btn" th:href="@{/}">
+            Voltar para o início
+        </a>
+    </div>
+
+</main>
+
+</body>
+</html></title>
+</head>
+<body>
+
+</body>
+</html>

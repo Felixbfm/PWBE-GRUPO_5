@@ -10,13 +10,12 @@
 <body>
   <header>
     <div class="header-inner">
-      <!-- Links .html são somente para prévia local. Trocar por th:href com as rotas reais. -->
-      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">+</span><span>Conecta<span class="brand-accent">Saúde</span></span></a>
+      <a class="brand" th:href="@{/}"><span class="brand-mark" aria-hidden="true">+</span><span>Conecta<span class="brand-accent">Saúde</span></span></a>
       <nav aria-label="Navegação principal">
-        <a href="index.html">Início</a>
-        <a href="unidades.html">Unidades</a>
-        <a href="login.html" class="active" aria-current="page">Entrar</a>
-        <a href="cadastro.html" class="nav-cta">Criar conta</a>
+        <a th:href="@{/}">Início</a>
+        <a th:href="@{/unidades}">Unidades</a>
+        <a th:href="@{/usuarios/login}" class="active" aria-current="page">Entrar</a>
+        <a th:href="@{/usuarios/cadastro}" class="nav-cta">Criar conta</a>
       </nav>
     </div>
   </header>
@@ -31,27 +30,40 @@
     <section class="panel form-card auth-form">
       <h1>Entrar</h1>
       <p class="description">Acesse sua conta no ConectaSaúde.</p>
-      <!-- Confirmar action e nomes de campos com a configuração de segurança. -->
-      <form method="post" data-pendente>
+      <p th:if="${erro != null}" th:text="${erro}"></p>
+
+      <form th:action="@{/usuarios/login}"
+            th:object="${login}" method="post">
+
         <div class="field">
           <label for="email">E-mail</label>
-          <input id="email" type="email" autocomplete="username" required>
+          <input id="email" type="email"
+                 th:field="*{email}"
+                 autocomplete="username" required>
         </div>
+
         <div class="field">
           <label for="senha">Senha</label>
-          <input id="senha" type="password" autocomplete="current-password" required>
+          <input id="senha" type="password"
+                 name="senha"
+                 autocomplete="current-password" required>
         </div>
-        <label class="field"><input type="checkbox" data-mostrar-senha="senha"> Mostrar senha</label>
-        <button class="btn full" type="submit" disabled>Entrar</button>
-        <p class="note">Envio disponível após integração com a autenticação.</p>
+
+        <label class="field">
+          <input type="checkbox" data-mostrar-senha="senha">
+          Mostrar senha
+        </label>
+
+        <button class="btn full" type="submit">Entrar</button>
+
       </form>
-      <p class="note">Não tem conta? <a href="cadastro.html">Cadastre-se</a>.</p>
+      <p class="note">Não tem conta? <a th:href="@{/usuarios/cadastro}">Cadastre-se</a>.</p>
     </section>
   </main>
   <footer>
     <div class="footer-inner">
       <div><strong>ConectaSaúde</strong><p>Informação e organização para o seu atendimento.</p></div>
-      <div class="footer-links"><a href="index.html">Início</a><a href="unidades.html">Unidades</a><span>Projeto acadêmico</span></div>
+      <div class="footer-links"><a th:href="@{/}">Início</a><a th:href="@{/unidades}">Unidades</a><span>Projeto acadêmico</span></div>
     </div>
   </footer>
 </body>
